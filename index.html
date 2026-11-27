@@ -22,6 +22,7 @@
 --city:light-dark(#f6cfd9,#4a2238);--road:light-dark(#ffffff,#55505e);--lbl:light-dark(#2a2330,#e9e3ee)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 .app{display:grid;grid-template-columns:380px minmax(0,1fr);height:100%}
@@ -77,7 +78,25 @@ main.drag{cursor:grabbing}
 .ctrl{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
 .ctrl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px Archivo,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .ctrl button:hover{border-color:var(--ink)}
-.legend{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mute);max-width:calc(100% - 80px)}
+.bar{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 80px)}
+.bar button{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px Archivo,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar button:hover{border-color:var(--ink)}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex}.seg button{box-shadow:none}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0;margin-left:-1px}
+.cnt{font-size:12.5px;color:var(--mute);background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:8px;padding:6px 9px}
+.bgp{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 55%,transparent);padding:16px;cursor:auto}
+.bgp>div{width:min(440px,100%);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.bgp h3{margin:0 0 8px;font-size:22px;font-weight:850;font-stretch:85%;letter-spacing:-.01em}
+.bgp ol{margin:0 0 14px;padding-left:20px;font-size:14.5px}.bgp li{margin-bottom:6px}
+.bgp a{color:var(--accent)}
+.bgp label.fbtn{display:block;text-align:center}
+.bgp .lnk{display:block;margin:8px auto 0;border:0;background:none;color:var(--mute);font:600 14px Archivo,sans-serif;cursor:pointer;padding:8px}
+.msg{font-size:13px;color:var(--accent);margin:8px 0 0;min-height:1em}
+main.dragover::after{content:"Drop the map image";position:absolute;inset:12px;border:3px dashed var(--accent);border-radius:16px;display:grid;place-items:center;font:850 28px Archivo,sans-serif;color:var(--accent);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.calb{position:absolute;left:50%;transform:translateX(-50%);top:calc(60px + env(safe-area-inset-top,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;width:max-content;max-width:calc(100% - 24px);box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
+.calb button{margin-left:10px;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+main.calibrating{cursor:crosshair}
+main.editing .pin{cursor:move}
 .card{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:16px 16px 14px;cursor:auto}
 .card .cat{display:inline-flex;align-items:center;gap:6px;font:700 12.5px Archivo,sans-serif;padding:3px 9px 3px 4px;border-radius:999px;color:#fff}
 .card .cat i{width:16px;height:16px;display:grid;place-items:center}
@@ -136,7 +155,16 @@ h1{font-size:30px}
 <main id="main">
   <svg id="map" aria-label="Schematic map of Leonida"><g id="world"></g></svg>
   <div id="pins"></div>
-  <div class="legend" id="legend"></div>
+  <div class="bar" id="bar"></div>
+  <div class="calb" id="calb" hidden></div>
+  <div class="bgp" id="bgp" hidden><div>
+    <h3>Use Rockstar's official map</h3>
+    <ol><li>Open <a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">rockstargames.com/VI</a> and download the free Leonida map from its media page.</li>
+    <li>Drop the image on this map, or choose it below. It stays on your device and is never uploaded.</li>
+    <li>Click two landmarks to line up the pins, then drag any pin that's off.</li></ol>
+    <label class="fbtn">Choose map image<input type="file" accept="image/*" id="file" hidden></label>
+    <button class="lnk" id="bgx">Cancel</button><p class="msg" id="msg"></p>
+  </div></div>
   <div class="ctrl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit map" style="font-size:15px">⤢</button></div>
   <div class="card" id="card" hidden></div>
 </main>
@@ -170,7 +198,7 @@ let swamp='';for(let i=0;i<120;i++){const x=470+rnd()*300,y=540+rnd()*270;if(x>7
 let trees='';for(let i=0;i<140;i++){const x=290+rnd()*470,y=20+rnd()*200;trees+=`<path d="M${x.toFixed(0)} ${(y-7).toFixed(0)}l5 9h-10z"/>`}
 let grid='';for(let x=740;x<870;x+=14)grid+=`<path d="M${x} 540V800"/>`;for(let y=540;y<800;y+=14)grid+=`<path d="M735 ${y}H880"/>`;
 const DIST=[["Stockyard",790,548],["La Perle",806,580],["Crosstown",758,632],["Downtown",812,652],["Little Cuba",778,682],["VC Port",842,672],["Vespucci Is.",876,576],["Ocean Beach",900,642],["Washington Is.",866,700],["Watson Bay",846,722],["Belpoint",822,758],["Capri",742,528],["Hamlet",716,738],["Cottonmouth Lake",546,632],["Pelican Valley",622,712],["Wetman Bay",490,716],["Key Lento",664,904],["Catalan Key",700,840],["Bobcat Key",586,924],["Permit Keys",472,952],["Riquezas Keys",398,972],["Featherstone Is.",612,990],["Kalaga Reservoir",440,178],["Table Rock",612,60],["Lake Leonida",590,436],["Port Gellhorn",170,226],["Ambrosia",470,380]];
-$('world').innerHTML=`
+const SCHEM=`
 <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea2)"/><stop offset="1" stop-color="var(--sea1)"/></linearGradient>
 <clipPath id="landclip"><path id="landp" d="M0 0H945C935 150 908 300 893 420C882 520 872 600 862 700C852 770 822 822 772 850C732 870 702 862 690 842C662 820 622 792 592 762C542 722 502 690 472 640C442 582 430 522 402 472C372 422 332 382 292 352C252 326 202 320 142 320C92 322 42 316 0 306Z"/></clipPath></defs>
 <rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#sea)"/>
@@ -202,28 +230,79 @@ ${DIST.map(d=>`<text class="dl" x="${d[1]}" y="${d[2]}" text-anchor="middle">${e
 /* ---------- pan / zoom ---------- */
 const main=$('main'),world=$('world'),pinsEl=$('pins');
 let v={k:1,tx:0,ty:0},fitK=1;
-const fit=()=>{const W=main.clientWidth,H=main.clientHeight;fitK=Math.min(W/1000,H/1000)*1.02;v={k:fitK,tx:(W-1000*fitK)/2,ty:(H-1000*fitK)/2};apply()};
+/* ---------- Rockstar map mode: image loaded from the viewer's own device ---------- */
+const idb=(fn)=>new Promise(r=>{try{const o=indexedDB.open('leonida',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>{try{fn(o.result,r)}catch(e){r(null)}};o.onerror=()=>r(null)}catch(e){r(null)}});
+const dbGet=k=>idb((d,r)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)});
+const dbSet=(k,val)=>idb((d,r)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(val,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)});
+let bg=null,mode='schem',edit=false,cal=null;
+try{mode=localStorage.getItem('leonida-mode')||'schem'}catch(e){}
+let lay={cal:null,pos:{}};
+try{lay=Object.assign({cal:null,pos:{}},window.RS_LAYOUT||{},JSON.parse(localStorage.getItem('leonida-layout')||'{}'))}catch(e){}
+const saveLay=()=>{try{localStorage.setItem('leonida-layout',JSON.stringify(lay))}catch(e){}};
+const rs=()=>mode==='rs'&&!!bg;
+const WS=()=>rs()?{w:bg.w,h:bg.h}:{w:1000,h:1000};
+const ANCH=[["Downtown Vice City",812,652],["Port Gellhorn",170,226]];
+const P=p=>{if(!rs())return [p.x,p.y];if(lay.pos[p.id])return lay.pos[p.id];const c=lay.cal;
+ if(c){const sx=(c[1][0]-c[0][0])/(ANCH[1][1]-ANCH[0][1]),sy=(c[1][1]-c[0][1])/(ANCH[1][2]-ANCH[0][2]);return [c[0][0]+(p.x-ANCH[0][1])*sx,c[0][1]+(p.y-ANCH[0][2])*sy]}
+ return [p.x*bg.w/1000,p.y*bg.h/1000]};
+const drawWorld=()=>{world.innerHTML=rs()?`<rect x="${-bg.w*3}" y="${-bg.h*3}" width="${bg.w*7}" height="${bg.h*7}" fill="var(--sea1)"/><image href="${esc(bg.url)}" width="${bg.w}" height="${bg.h}"/>`:SCHEM;main.classList.toggle('rs',rs())};
+const loadImg=blob=>new Promise((res,rej)=>{const url=URL.createObjectURL(blob),im=new Image();im.onload=()=>res({url,w:im.naturalWidth,h:im.naturalHeight});im.onerror=rej;im.src=url});
+const setMode=m=>{mode=m;try{localStorage.setItem('leonida-mode',m)}catch(e){}if(m==='schem'){edit=false;endCal()}drawWorld();fit();render()};
+const useImage=async(blob,persist)=>{try{const b=await loadImg(blob);if(persist){await dbSet('map',blob);lay={cal:null,pos:{}};saveLay()}bg=b;$('bgp').hidden=true;setMode('rs');if(!lay.cal)startCal()}
+ catch(e){$('msg').textContent="That file couldn't be opened as an image. Use the JPG or PNG from Rockstar's site."}};
+const calText=()=>`Click <b>${esc(ANCH[cal.pts.length][0])}</b> on Rockstar's map (${cal.pts.length+1} of 2). Zoom and drag first if you need to.<button id="calx">Skip</button>`;
+const startCal=()=>{edit=false;cal={pts:[]};main.classList.add('calibrating');$('calb').hidden=false;$('calb').innerHTML=calText();$('calx').onclick=endCal;render()};
+const endCal=()=>{cal=null;main.classList.remove('calibrating');$('calb').hidden=true};
+const calClick=(wx,wy)=>{cal.pts.push([wx,wy]);if(cal.pts.length<2){$('calb').innerHTML=calText();$('calx').onclick=endCal;return}
+ lay.cal=cal.pts;lay.pos={};saveLay();endCal();render();$('calb').hidden=false;$('calb').innerHTML='Pins lined up. Use <b>Move pins</b> to fix any that are off.<button id="calx">OK</button>';$('calx').onclick=()=>{$('calb').hidden=true}};
+const renderBar=()=>{const f=PINS.filter(p=>found[p.id]).length;
+ $('bar').innerHTML=`<div class="seg"><button data-m="schem" aria-pressed="${!rs()}">Schematic</button><button data-m="rs" aria-pressed="${rs()}">Rockstar map</button></div>`+
+ (rs()?`<button data-a="cal">Re-align</button><button data-a="edit" aria-pressed="${edit}">${edit?'Done moving':'Move pins'}</button><button data-a="copy">Copy pin layout</button><button data-a="new">Change image</button>`:'')+
+ `<span class="cnt">${f} of ${PINS.length} found${rs()?'':' · positions approximate'}</span>`};
+$('bar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m==='schem')return setMode('schem');
+ if(b.dataset.m==='rs'){if(bg)return setMode('rs');$('msg').textContent='';$('bgp').hidden=false;return}
+ const a=b.dataset.a;
+ if(a==='cal')startCal();
+ if(a==='edit'){edit=!edit;endCal();main.classList.toggle('editing',edit);render()}
+ if(a==='new'){$('msg').textContent='';$('bgp').hidden=false}
+ if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify(lay));b.textContent='Copied'}catch(err){b.textContent="Couldn't copy"}setTimeout(renderBar,1500)}};
+$('bgx').onclick=()=>{$('bgp').hidden=true};
+$('file').onchange=e=>{const f=e.target.files[0];if(f)useImage(f,true);e.target.value=''};
+main.addEventListener('dragover',e=>{e.preventDefault();main.classList.add('dragover')});
+main.addEventListener('dragleave',e=>{if(e.target===main||!main.contains(e.relatedTarget))main.classList.remove('dragover')});
+main.addEventListener('drop',e=>{e.preventDefault();main.classList.remove('dragover');const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/'));if(f)useImage(f,true);else{$('bgp').hidden=false;$('msg').textContent='Drop an image file (JPG or PNG).'}});
+
+const fit=()=>{const W=main.clientWidth,H=main.clientHeight,ws=WS();fitK=Math.min(W/ws.w,H/ws.h)*1.02;v={k:fitK,tx:(W-ws.w*fitK)/2,ty:(H-ws.h*fitK)/2};apply()};
 const apply=()=>{world.setAttribute('transform',`translate(${v.tx} ${v.ty}) scale(${v.k})`);main.classList.toggle('zoomed',v.k>fitK*1.8);
  for(const b of pinsEl.children){b.style.left=(+b.dataset.x*v.k+v.tx)+'px';b.style.top=(+b.dataset.y*v.k+v.ty)+'px'}};
-const zoomAt=(f,cx,cy)=>{const k=Math.max(fitK*.8,Math.min(fitK*10,v.k*f));f=k/v.k;v.tx=cx-(cx-v.tx)*f;v.ty=cy-(cy-v.ty)*f;v.k=k;apply()};
+const zoomAt=(f,cx,cy)=>{const k=Math.max(fitK*.8,Math.min(fitK*(rs()?24:10),v.k*f));f=k/v.k;v.tx=cx-(cx-v.tx)*f;v.ty=cy-(cy-v.ty)*f;v.k=k;apply()};
 main.addEventListener('wheel',e=>{e.preventDefault();const r=main.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const pts=new Map();let last=null;
-main.addEventListener('pointerdown',e=>{if(e.target.closest('.card,.ctrl,.pin,.legend'))return;main.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);main.classList.add('drag');last=null});
-main.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+main.addEventListener('pointerdown',e=>{if(e.target.closest('.card,.ctrl,.pin,.bar,.bgp,.calb'))return;main.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);main.classList.add('drag');last=null;moved=0});
+let moved=0;
+main.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);moved+=Math.abs(e.clientX-p[0])+Math.abs(e.clientY-p[1]);
  if(pts.size===1){v.tx+=e.clientX-p[0];v.ty+=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);apply();return}
  pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const r=main.getBoundingClientRect();
  if(last)zoomAt(d/last,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);last=d});
-const up=e=>{pts.delete(e.pointerId);last=null;if(!pts.size)main.classList.remove('drag')};
+const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);last=null;if(!pts.size)main.classList.remove('drag');
+ if(was&&cal&&moved<6&&e.type==='pointerup'){const r=main.getBoundingClientRect();calClick((e.clientX-r.left-v.tx)/v.k,(e.clientY-r.top-v.ty)/v.k)}};
+/* drag pins in Move mode */
+let pd=null;
+pinsEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.pin');if(!b||!edit)return;e.preventDefault();b.setPointerCapture(e.pointerId);pd={b,id:b.dataset.id}});
+pinsEl.addEventListener('pointermove',e=>{if(!pd)return;const r=main.getBoundingClientRect(),wx=(e.clientX-r.left-v.tx)/v.k,wy=(e.clientY-r.top-v.ty)/v.k;
+ pd.b.dataset.x=wx;pd.b.dataset.y=wy;pd.b.style.left=(e.clientX-r.left)+'px';pd.b.style.top=(e.clientY-r.top)+'px';pd.moved=true});
+pinsEl.addEventListener('pointerup',()=>{if(!pd)return;if(pd.moved){lay.pos[pd.id]=[+pd.b.dataset.x,+pd.b.dataset.y];saveLay()}pd=null});
 main.addEventListener('pointerup',up);main.addEventListener('pointercancel',up);
 $('zin').onclick=()=>zoomAt(1.5,main.clientWidth/2,main.clientHeight/2);
 $('zout').onclick=()=>zoomAt(1/1.5,main.clientWidth/2,main.clientHeight/2);
 $('zfit').onclick=fit;
-const focusPin=p=>{const k=Math.max(v.k,fitK*3.2);v.k=k;v.tx=main.clientWidth/2-p.x*k;v.ty=main.clientHeight*(main.clientWidth<600?.2:.4)-p.y*k;apply()};
+const focusPin=p=>{const k=Math.max(v.k,fitK*3.2),[x,y]=P(p);v.k=k;v.tx=main.clientWidth/2-x*k;v.ty=main.clientHeight*(main.clientWidth<600?.2:.4)-y*k;apply()};
 
 /* ---------- filtering & rendering ---------- */
 const visible=()=>{const q=state.q.trim().toLowerCase();return PINS.filter(p=>state.cats[p.cat]&&!(state.hideFound&&found[p.id])&&(!q||[p.name,p.area,p.region,p.code,p.note,p.reward,CATS[p.cat].n].join(' ').toLowerCase().includes(q)))};
 const renderChips=()=>{$('chips').innerHTML=Object.entries(CATS).map(([k,c])=>{const n=PINS.filter(p=>p.cat===k).length;return `<button class="chip" data-c="${k}" aria-pressed="${state.cats[k]}"><i style="background:${c.c}">${ico(k)}</i>${esc(c.n)} <span>${n}</span></button>`}).join('')};
-const renderPins=list=>{pinsEl.innerHTML=list.map(p=>`<button class="pin${found[p.id]?' found':''}${state.sel===p.id?' on':''}" data-id="${p.id}" data-x="${p.x}" data-y="${p.y}" aria-label="${esc(p.name)}" title="${esc(p.name)}"><svg class="p" viewBox="0 0 28 28"><path d="M14 27C14 27 3 17 3 11a11 11 0 0 1 22 0c0 6-11 16-11 16z" fill="${CATS[p.cat].c}" stroke="#fff" stroke-width="2"/></svg><svg class="g" viewBox="0 0 16 16">${ICON[p.cat]}</svg></button>`).join('');apply()};
+const renderPins=list=>{pinsEl.innerHTML=list.map(p=>`<button class="pin${found[p.id]?' found':''}${state.sel===p.id?' on':''}" data-id="${p.id}" data-x="${P(p)[0]}" data-y="${P(p)[1]}" aria-label="${esc(p.name)}" title="${esc(p.name)}"><svg class="p" viewBox="0 0 28 28"><path d="M14 27C14 27 3 17 3 11a11 11 0 0 1 22 0c0 6-11 16-11 16z" fill="${CATS[p.cat].c}" stroke="#fff" stroke-width="2"/></svg><svg class="g" viewBox="0 0 16 16">${ICON[p.cat]}</svg></button>`).join('');apply()};
 const renderList=list=>{
  if(!list.length)return `<p class="empty">No locations match. Clear the search or turn a category back on.</p>`;
  const nf=list.filter(p=>found[p.id]).length;
@@ -231,11 +310,11 @@ const renderList=list=>{
  REGIONS.map(r=>{const rs=list.filter(p=>p.region===r);if(!rs.length)return '';return `<div class="reg">${esc(r)} · ${rs.length}</div>`+rs.map(p=>`<button class="row${found[p.id]?' found':''}${state.sel===p.id?' on':''}" data-id="${p.id}"><span class="dot" style="background:${CATS[p.cat].c}">${ico(p.cat)}</span><span><span class="nm">${esc(p.name)}</span><small>${esc(p.area)}</small></span>${p.code?`<code>${esc(p.code)}</code>`:''}</button>`).join('')}).join('')};
 const renderTips=()=>`<div class="note">Gathered from guides published in launch week. Codes and counts are still being checked by players, so confirm in your own game.</div>`+TIPS.map(t=>`<div class="tip"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('');
 const renderInfo=()=>`<div class="tot">${TOTALS.map(t=>`<div><b>${esc(t[1])}</b>${esc(t[0])}<small>${esc(t[2])}${t[3]==='conflict'?' (disputed)':t[3]==='single'?' (one source)':''}</small></div>`).join('')}</div>
-<div class="note">The map is an original schematic drawing, not Rockstar's map. Rockstar's free printable Leonida map is on the media page of the official GTA VI site. Pins sit at the district each guide names. Where a guide gave no district, the pin's note says its location is a guess.</div>
+<div class="note">The default map is an original schematic drawing. To use Rockstar's official map, choose <b>Rockstar map</b> above the map and load the free image from the official GTA VI site. It stays on your device. Pins sit at the district each guide names. Where a guide gave no district, the pin's note says its location is a guess.</div>
 <div class="src">${Object.values(SOURCES).map(g=>`<h3>${esc(g.t)}</h3>${g.u.map(u=>`<a href="${esc(u[1])}" target="_blank" rel="noopener">${esc(u[0])}</a>`).join('')}`).join('')}</div>`;
 const render=()=>{const list=visible();renderPins(list);
  $('pane').innerHTML=state.tab==='list'?renderList(list):state.tab==='tips'?renderTips():renderInfo();
- const total=PINS.length,f=PINS.filter(p=>found[p.id]).length;$('legend').textContent=`${f} of ${total} found · positions approximate`;
+ renderBar();
  const hf=$('hf');if(hf)hf.onchange=()=>{state.hideFound=hf.checked;render()}};
 const renderCard=()=>{const p=PINS.find(x=>x.id===state.sel),c=$('card');if(!p){c.hidden=true;return}
  const g=SOURCES[p.src];c.hidden=false;
@@ -253,12 +332,17 @@ const select=(id,fly)=>{state.sel=id;const p=PINS.find(x=>x.id===id);if(p&&fly)f
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;state.cats[b.dataset.c]=!state.cats[b.dataset.c];save();renderChips();render()};
 $('q').oninput=e=>{state.q=e.target.value;if(state.tab!=='list')setTab('list');else render()};
 $('pane').onclick=e=>{const r=e.target.closest('.row');if(r)select(r.dataset.id,true)};
-pinsEl.onclick=e=>{const b=e.target.closest('.pin');if(b)select(b.dataset.id,false)};
+pinsEl.onclick=e=>{const b=e.target.closest('.pin');if(b&&!edit)select(b.dataset.id,false)};
 const setTab=t=>{state.tab=t;for(const id of ['list','tips','info'])$('t-'+id).setAttribute('aria-selected',id===t);render()};
 $('t-list').onclick=()=>setTab('list');$('t-tips').onclick=()=>setTab('tips');$('t-info').onclick=()=>setTab('info');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')select(null)});
 
-renderChips();fit();render();
+drawWorld();renderChips();fit();render();
+(async()=>{let blob=await dbGet('map');
+ if(!blob){for(const n of ['leonida-map.jpg','leonida-map.png','leonida-map.webp']){try{const r=await fetch(n);if(r.ok&&(r.headers.get('content-type')||'').startsWith('image/')){blob=await r.blob();mode='rs';break}}catch(e){}}}
+ if(!blob){if(mode==='rs'){mode='schem'}return}
+ try{bg=await loadImg(blob)}catch(e){return}
+ if(mode==='rs'){drawWorld();fit();render();const id=location.hash.slice(1);if(PINS.some(p=>p.id===id))select(id,true)}})();
 const fromHash=()=>{const id=location.hash.slice(1);if(PINS.some(p=>p.id===id))select(id,true)};
 fromHash();window.addEventListener('hashchange',fromHash);
 const ro=new ResizeObserver(()=>{const k0=v.k/fitK;fit();if(k0>1.05&&state.sel){const p=PINS.find(x=>x.id===state.sel);if(p)focusPin(p)}});ro.observe(main);
