@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Leonida Field Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a player's field guide
+   IDEA a fold-out state road map with guide-book pins: sea, sand, swamp, sunset pink
+   PICTURE the original schematic map of Leonida, pannable, with category pins
+   COLOUR sea cyan, sand, swamp green, Vice sunset pink accent; night = same map after dark
+   TYPE Archivo condensed 850 display + Archivo text
+   LAYOUT laptop: guide panel left 380px, map fills the rest; phone: map first (60svh), panel below */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#120e19);--ink:light-dark(#17121d,#f3eef7);--mute:light-dark(#5d5566,#b3a9be);
+--line:light-dark(#e6e0ea,#2e2639);--panel:light-dark(#faf7fb,#1a1424);--accent:light-dark(#e01e78,#ff4f9e);
+--sea1:light-dark(#5cc8e0,#0b3446);--sea2:light-dark(#9fe2ef,#0f4a5e);--sand:light-dark(#f4e6c8,#2a3a2c);
+--sand2:light-dark(#ead6ad,#22311f);--swamp:light-dark(#b9d79a,#1f3a22);--forest:light-dark(#8cc08a,#183520);
+--city:light-dark(#f6cfd9,#4a2238);--road:light-dark(#ffffff,#55505e);--lbl:light-dark(#2a2330,#e9e3ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:380px minmax(0,1fr);height:100%}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);overflow:hidden;padding-left:env(safe-area-inset-left,0px)}
+.head{padding:20px 20px 12px}
+h1{font-size:34px;line-height:1.02;letter-spacing:-.02em;font-weight:850;font-stretch:78%;margin:0}
+h1 b{color:var(--accent);font-weight:850}
+.sub{color:var(--mute);font-size:13px;margin:6px 0 0}
+.search{margin-top:14px;width:100%;font:16px Archivo,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 20px 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px 5px 6px;font:13px Archivo,sans-serif;cursor:pointer}
+.chip i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center}
+.chip i svg{width:11px;height:11px}
+.chip span{color:var(--mute);font-variant-numeric:tabular-nums}
+.chip[aria-pressed=false]{opacity:.45}
+.chip:hover{border-color:var(--ink)}
+.tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;color:var(--mute);font:600 14px Archivo,sans-serif;padding:10px 8px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.pane{flex:1;overflow:auto;padding:6px 20px 24px}
+.tools{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);padding:8px 0}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.reg{font:800 13px Archivo,sans-serif;font-stretch:85%;letter-spacing:.01em;margin:14px 0 4px;color:var(--mute)}
+.row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 6px;border-radius:8px;cursor:pointer;font:14px/1.3 Archivo,sans-serif}
+.row:hover,.row.on{background:var(--panel)}
+.row .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.row .dot svg{width:12px;height:12px}
+.row small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.row code{font:700 13px ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.row.found{opacity:.5}.row.found .nm{text-decoration:line-through}
+.empty{color:var(--mute);padding:20px 0}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.tot div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tot b{display:block;font-size:24px;font-weight:850;font-stretch:80%;line-height:1.1;white-space:nowrap}
+.tot small{color:var(--mute);font-size:12.5px;display:block}
+.tip{padding:10px 0;border-bottom:1px solid var(--line)}
+.tip h3{margin:0 0 2px;font-size:15px}
+.tip p{margin:0;color:var(--mute);font-size:14px}
+.src h3{font-size:14px;margin:16px 0 4px}
+.src a{display:block;color:var(--accent);font-size:13.5px;padding:2px 0;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+main{position:relative;overflow:hidden;background:var(--sea1);touch-action:none;cursor:grab}
+main.drag{cursor:grabbing}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;width:28px;height:28px;margin:-28px 0 0 -14px;border:0;padding:0;background:none;pointer-events:auto;cursor:pointer}
+.pin svg.p{width:28px;height:28px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.pin .g{position:absolute;left:7px;top:5px;width:14px;height:14px}
+.pin.found{opacity:.4}
+.pin.on{z-index:5;transform:scale(1.3);transform-origin:50% 100%}
+.pin:focus-visible{outline:2px solid var(--ink);border-radius:6px}
+.ctrl{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px}
+.ctrl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px Archivo,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ctrl button:hover{border-color:var(--ink)}
+.legend{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mute);max-width:calc(100% - 80px)}
+.card{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 24px));max-height:calc(100% - 70px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:16px 16px 14px;cursor:auto}
+.card .cat{display:inline-flex;align-items:center;gap:6px;font:700 12.5px Archivo,sans-serif;padding:3px 9px 3px 4px;border-radius:999px;color:#fff}
+.card .cat i{width:16px;height:16px;display:grid;place-items:center}
+.card .cat svg{width:11px;height:11px}
+.card h2{font-size:22px;line-height:1.1;letter-spacing:-.015em;font-weight:850;font-stretch:85%;margin:8px 34px 2px 0}
+.card .area{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.card .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:8px}
+.card .x:hover{background:var(--panel)}
+.kv{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.kv small{display:block;color:var(--mute);font-size:12px}
+.kv b{font:800 20px ui-monospace,Menlo,monospace;letter-spacing:.06em;white-space:nowrap}
+.kv b.r{font:800 16px Archivo,sans-serif;letter-spacing:0}
+.card p.n{margin:0 0 10px;font-size:14.5px}
+.conf{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:10px}
+.conf.multi{background:color-mix(in srgb,#1fa463 18%,var(--bg));color:light-dark(#0d6b3d,#7fe0ab)}
+.conf.single{background:color-mix(in srgb,#e9a800 20%,var(--bg));color:light-dark(#7a5600,#ffd36a)}
+.conf.conflict{background:color-mix(in srgb,#e23b2e 16%,var(--bg));color:light-dark(#a3241a,#ff9d94)}
+.card details{font-size:13px;color:var(--mute);margin-bottom:10px}
+.card details a{display:block;color:var(--accent);overflow-wrap:anywhere;padding:2px 0}
+.fbtn{width:100%;border:0;border-radius:10px;padding:11px;font:700 15px Archivo,sans-serif;background:var(--accent);color:#fff;cursor:pointer}
+.fbtn.done{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+svg text{paint-order:stroke;stroke-linejoin:round}
+.rl{font:850 30px Archivo,sans-serif;font-stretch:75%;letter-spacing:.04em;fill:var(--lbl);stroke:var(--sand);stroke-width:5px;opacity:.85}
+.dl{font:600 7px Archivo,sans-serif;fill:var(--lbl);stroke:var(--sand);stroke-width:2px;opacity:0;transition:opacity .2s}
+.zoomed .dl{opacity:.95}
+.wl{font:italic 600 16px Archivo,sans-serif;fill:light-dark(#1f6f86,#7cc6da);stroke:none;letter-spacing:.3em}
+@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:62svh auto;height:auto}
+html,body{height:auto}
+main{order:-1;height:62svh}
+aside{border-right:0;overflow:visible}
+.pane{overflow:visible}
+.head{padding:16px max(16px,env(safe-area-inset-left,0px)) 10px}
+.chips,.tabs,.pane{padding-left:16px;padding-right:16px}
+h1{font-size:30px}
+.card{max-height:55%}}
+@media(prefers-reduced-motion:reduce){.dl{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="head">
+    <h1>Leonida <b>Field Map</b></h1>
+    <p class="sub">Safes, cash, weapons, cars, hidden missions and secrets from GTA VI player guides, 19–27 Nov 2026. Pins are placed by district and are approximate.</p>
+    <input id="q" class="search" type="search" placeholder="Search a place, code or item…" aria-label="Search locations">
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-list" aria-selected="true">Locations</button>
+    <button class="tab" role="tab" id="t-tips" aria-selected="false">Tips</button>
+    <button class="tab" role="tab" id="t-info" aria-selected="false">Totals &amp; sources</button>
+  </div>
+  <div class="pane" id="pane"></div>
+</aside>
+<main id="main">
+  <svg id="map" aria-label="Schematic map of Leonida"><g id="world"></g></svg>
+  <div id="pins"></div>
+  <div class="legend" id="legend"></div>
+  <div class="ctrl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit map" style="font-size:15px">⤢</button></div>
+  <div class="card" id="card" hidden></div>
+</main>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ safe:'<rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="8" cy="8" r="2.4" fill="#fff"/>',
+ money:'<text x="8" y="13" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="Archivo,sans-serif" style="stroke:none">$</text>',
+ heist:'<path d="M2 6 8 2l6 4z M3 7h10v1H3z M4 8.5h1.6v4H4z M7.2 8.5h1.6v4H7.2z M10.4 8.5H12v4h-1.6z M2 13h12v1.6H2z" fill="#fff"/>',
+ weapon:'<circle cx="8" cy="8" r="5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8 1v4M8 11v4M1 8h4M11 8h4" stroke="#fff" stroke-width="1.8"/>',
+ vehicle:'<path d="M2 10V8l2-4h8l2 4v2z" fill="#fff"/><circle cx="5" cy="11.5" r="1.8" fill="#fff"/><circle cx="11" cy="11.5" r="1.8" fill="#fff"/>',
+ mission:'<path d="M6.6 2h2.8l-.5 8H7.1z" fill="#fff"/><circle cx="8" cy="13" r="1.6" fill="#fff"/>',
+ egg:'<path d="M8 1.5l1.9 4.2 4.6.5-3.4 3.1 1 4.5L8 11.5l-4.1 2.3 1-4.5L1.5 6.2l4.6-.5z" fill="#fff"/>',
+ collect:'<path d="M8 1.5 14 8l-6 6.5L2 8z" fill="#fff"/>'};
+const ico=c=>`<svg viewBox="0 0 16 16">${ICON[c]}</svg>`;
+const CONF={multi:'Several guides agree',single:'Single guide',conflict:'Guides disagree'};
+let found={},state={cats:Object.fromEntries(Object.keys(CATS).map(k=>[k,true])),q:'',tab:'list',hideFound:false,sel:null};
+try{found=JSON.parse(localStorage.getItem('leonida-found')||'{}')}catch(e){}
+try{Object.assign(state.cats,JSON.parse(localStorage.getItem('leonida-cats')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('leonida-found',JSON.stringify(found));localStorage.setItem('leonida-cats',JSON.stringify(state.cats))}catch(e){}};
+
+/* ---------- schematic map (original drawing, not to scale) ---------- */
+const NS='http://www.w3.org/2000/svg';
+const keys=[];let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+for(let i=0;i<22;i++){const t=i/21,x=700-t*380,y=858+Math.sin(t*3)*30+t*70;keys.push(`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(10+rnd()*14).toFixed(0)}" ry="${(4+rnd()*4).toFixed(0)}" transform="rotate(${(-18+t*14).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`)}
+let swamp='';for(let i=0;i<120;i++){const x=470+rnd()*300,y=540+rnd()*270;if(x>720&&y<700)continue;swamp+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)}h8M${(x+3).toFixed(0)} ${(y+4).toFixed(0)}h6"/>`}
+let trees='';for(let i=0;i<140;i++){const x=290+rnd()*470,y=20+rnd()*200;trees+=`<path d="M${x.toFixed(0)} ${(y-7).toFixed(0)}l5 9h-10z"/>`}
+let grid='';for(let x=740;x<870;x+=14)grid+=`<path d="M${x} 540V800"/>`;for(let y=540;y<800;y+=14)grid+=`<path d="M735 ${y}H880"/>`;
+const DIST=[["Stockyard",790,548],["La Perle",806,580],["Crosstown",758,632],["Downtown",812,652],["Little Cuba",778,682],["VC Port",842,672],["Vespucci Is.",876,576],["Ocean Beach",900,642],["Washington Is.",866,700],["Watson Bay",846,722],["Belpoint",822,758],["Capri",742,528],["Hamlet",716,738],["Cottonmouth Lake",546,632],["Pelican Valley",622,712],["Wetman Bay",490,716],["Key Lento",664,904],["Catalan Key",700,840],["Bobcat Key",586,924],["Permit Keys",472,952],["Riquezas Keys",398,972],["Featherstone Is.",612,990],["Kalaga Reservoir",440,178],["Table Rock",612,60],["Lake Leonida",590,436],["Port Gellhorn",170,226],["Ambrosia",470,380]];
+$('world').innerHTML=`
+<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea2)"/><stop offset="1" stop-color="var(--sea1)"/></linearGradient>
+<clipPath id="landclip"><path id="landp" d="M0 0H945C935 150 908 300 893 420C882 520 872 600 862 700C852 770 822 822 772 850C732 870 702 862 690 842C662 820 622 792 592 762C542 722 502 690 472 640C442 582 430 522 402 472C372 422 332 382 292 352C252 326 202 320 142 320C92 322 42 316 0 306Z"/></clipPath></defs>
+<rect x="-2000" y="-2000" width="5000" height="5000" fill="url(#sea)"/>
+<g fill="none" stroke="var(--sea2)" stroke-width="2" opacity=".6"><path d="M0 330C120 350 260 360 340 420S440 560 480 660 600 820 700 880"/><path d="M0 360C140 380 250 400 320 460S420 600 450 700 560 870 680 910"/></g>
+<use href="#landp" fill="var(--sand)" stroke="light-dark(#c9b07c,#3c5640)" stroke-width="3"/>
+<g clip-path="url(#landclip)">
+<path d="M270 0H780C790 90 760 200 740 240C640 262 420 262 290 240C270 160 262 80 270 0Z" fill="var(--forest)" opacity=".9"/>
+<g fill="light-dark(#4f8f56,#2d5a34)" opacity=".7">${trees}</g>
+<path d="M0 180C80 170 220 170 300 200L330 320 0 320Z" fill="var(--sand2)"/>
+<path d="M380 330C430 320 520 325 560 340L560 500C520 520 430 520 380 500Z" fill="light-dark(#e3d79b,#3a3d22)" opacity=".9"/>
+<path d="M440 530C520 520 640 520 730 540L760 700 780 860 450 860Z" fill="var(--swamp)"/>
+<g stroke="light-dark(#5f8f4a,#3d6b40)" stroke-width="1.5" opacity=".8">${swamp}</g>
+<path d="M730 530H900V820C860 830 800 830 730 815Z" fill="var(--city)"/>
+<g stroke="light-dark(#fff,#6a3a55)" stroke-width="1" opacity=".7">${grid}</g>
+</g>
+<g fill="var(--sea1)" stroke="light-dark(#4aa9c2,#1c5d73)" stroke-width="1.5"><ellipse cx="590" cy="430" rx="58" ry="70"/><ellipse cx="440" cy="152" rx="36" ry="17"/><ellipse cx="546" cy="610" rx="22" ry="12"/><ellipse cx="740" cy="548" rx="10" ry="6"/></g>
+<g fill="var(--sand)" stroke="light-dark(#c9b07c,#3c5640)" stroke-width="2"><path d="M884 560c10 40 14 100 12 160l-8 0c0-60-4-120-12-160z"/><path d="M900 570c8 30 12 70 10 110h-6c0-40-3-80-10-110z"/>${keys.join('')}<ellipse cx="600" cy="975" rx="14" ry="6"/><ellipse cx="625" cy="985" rx="18" ry="7"/><ellipse cx="582" cy="990" rx="9" ry="4"/></g>
+<g fill="none" stroke="var(--road)" stroke-linecap="round"><path d="M780 640C740 680 725 700 716 735C705 780 700 820 690 850C640 880 540 920 330 958" stroke-width="5" opacity=".9"/><path d="M800 600C820 460 830 300 780 120 760 60 750 30 740 0" stroke-width="5"/><path d="M180 240C300 260 380 300 470 400 520 470 640 560 780 620" stroke-width="4"/><path d="M470 400C480 300 470 200 440 170" stroke-width="3"/></g>
+<g fill="none" stroke="light-dark(#d34f4f,#ff7f7f)" stroke-width="1.5" stroke-dasharray="8 6" opacity=".6"><path d="M0 2H945"/></g>
+<text class="wl" x="140" y="560">GULF</text><text class="wl" x="935" y="300" transform="rotate(90 935 300)">ATLANTIC</text>
+<text class="rl" x="515" y="215" text-anchor="middle">MOUNT KALAGA</text>
+<text class="rl" x="150" y="308" text-anchor="middle">PORT GELLHORN</text>
+<text class="rl" x="470" y="488" text-anchor="middle">AMBROSIA</text>
+<text class="rl" x="600" y="790" text-anchor="middle">GRASSRIVERS</text>
+<text class="rl" x="815" y="815" text-anchor="middle">VICE CITY</text>
+<text class="rl" x="430" y="905" text-anchor="middle" transform="rotate(-10 430 905)">LEONIDA KEYS</text>
+${DIST.map(d=>`<text class="dl" x="${d[1]}" y="${d[2]}" text-anchor="middle">${esc(d[0])}</text>`).join('')}`;
+
+/* ---------- pan / zoom ---------- */
+const main=$('main'),world=$('world'),pinsEl=$('pins');
+let v={k:1,tx:0,ty:0},fitK=1;
+const fit=()=>{const W=main.clientWidth,H=main.clientHeight;fitK=Math.min(W/1000,H/1000)*1.02;v={k:fitK,tx:(W-1000*fitK)/2,ty:(H-1000*fitK)/2};apply()};
+const apply=()=>{world.setAttribute('transform',`translate(${v.tx} ${v.ty}) scale(${v.k})`);main.classList.toggle('zoomed',v.k>fitK*1.8);
+ for(const b of pinsEl.children){b.style.left=(+b.dataset.x*v.k+v.tx)+'px';b.style.top=(+b.dataset.y*v.k+v.ty)+'px'}};
+const zoomAt=(f,cx,cy)=>{const k=Math.max(fitK*.8,Math.min(fitK*10,v.k*f));f=k/v.k;v.tx=cx-(cx-v.tx)*f;v.ty=cy-(cy-v.ty)*f;v.k=k;apply()};
+main.addEventListener('wheel',e=>{e.preventDefault();const r=main.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let last=null;
+main.addEventListener('pointerdown',e=>{if(e.target.closest('.card,.ctrl,.pin,.legend'))return;main.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);main.classList.add('drag');last=null});
+main.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+ if(pts.size===1){v.tx+=e.clientX-p[0];v.ty+=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);apply();return}
+ pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const r=main.getBoundingClientRect();
+ if(last)zoomAt(d/last,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);last=d});
+const up=e=>{pts.delete(e.pointerId);last=null;if(!pts.size)main.classList.remove('drag')};
+main.addEventListener('pointerup',up);main.addEventListener('pointercancel',up);
+$('zin').onclick=()=>zoomAt(1.5,main.clientWidth/2,main.clientHeight/2);
+$('zout').onclick=()=>zoomAt(1/1.5,main.clientWidth/2,main.clientHeight/2);
+$('zfit').onclick=fit;
+const focusPin=p=>{const k=Math.max(v.k,fitK*3.2);v.k=k;v.tx=main.clientWidth/2-p.x*k;v.ty=main.clientHeight*(main.clientWidth<600?.2:.4)-p.y*k;apply()};
+
+/* ---------- filtering & rendering ---------- */
+const visible=()=>{const q=state.q.trim().toLowerCase();return PINS.filter(p=>state.cats[p.cat]&&!(state.hideFound&&found[p.id])&&(!q||[p.name,p.area,p.region,p.code,p.note,p.reward,CATS[p.cat].n].join(' ').toLowerCase().includes(q)))};
+const renderChips=()=>{$('chips').innerHTML=Object.entries(CATS).map(([k,c])=>{const n=PINS.filter(p=>p.cat===k).length;return `<button class="chip" data-c="${k}" aria-pressed="${state.cats[k]}"><i style="background:${c.c}">${ico(k)}</i>${esc(c.n)} <span>${n}</span></button>`}).join('')};
+const renderPins=list=>{pinsEl.innerHTML=list.map(p=>`<button class="pin${found[p.id]?' found':''}${state.sel===p.id?' on':''}" data-id="${p.id}" data-x="${p.x}" data-y="${p.y}" aria-label="${esc(p.name)}" title="${esc(p.name)}"><svg class="p" viewBox="0 0 28 28"><path d="M14 27C14 27 3 17 3 11a11 11 0 0 1 22 0c0 6-11 16-11 16z" fill="${CATS[p.cat].c}" stroke="#fff" stroke-width="2"/></svg><svg class="g" viewBox="0 0 16 16">${ICON[p.cat]}</svg></button>`).join('');apply()};
+const renderList=list=>{
+ if(!list.length)return `<p class="empty">No locations match. Clear the search or turn a category back on.</p>`;
+ const nf=list.filter(p=>found[p.id]).length;
+ return `<div class="tools"><span>${list.length} shown · ${nf} found</span><label><input type="checkbox" id="hf" ${state.hideFound?'checked':''}> Hide found</label></div>`+
+ REGIONS.map(r=>{const rs=list.filter(p=>p.region===r);if(!rs.length)return '';return `<div class="reg">${esc(r)} · ${rs.length}</div>`+rs.map(p=>`<button class="row${found[p.id]?' found':''}${state.sel===p.id?' on':''}" data-id="${p.id}"><span class="dot" style="background:${CATS[p.cat].c}">${ico(p.cat)}</span><span><span class="nm">${esc(p.name)}</span><small>${esc(p.area)}</small></span>${p.code?`<code>${esc(p.code)}</code>`:''}</button>`).join('')}).join('')};
+const renderTips=()=>`<div class="note">Gathered from guides published in launch week. Codes and counts are still being checked by players, so confirm in your own game.</div>`+TIPS.map(t=>`<div class="tip"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join('');
+const renderInfo=()=>`<div class="tot">${TOTALS.map(t=>`<div><b>${esc(t[1])}</b>${esc(t[0])}<small>${esc(t[2])}${t[3]==='conflict'?' (disputed)':t[3]==='single'?' (one source)':''}</small></div>`).join('')}</div>
+<div class="note">The map is an original schematic drawing, not Rockstar's map. Rockstar's free printable Leonida map is on the media page of the official GTA VI site. Pins sit at the district each guide names. Where a guide gave no district, the pin's note says its location is a guess.</div>
+<div class="src">${Object.values(SOURCES).map(g=>`<h3>${esc(g.t)}</h3>${g.u.map(u=>`<a href="${esc(u[1])}" target="_blank" rel="noopener">${esc(u[0])}</a>`).join('')}`).join('')}</div>`;
+const render=()=>{const list=visible();renderPins(list);
+ $('pane').innerHTML=state.tab==='list'?renderList(list):state.tab==='tips'?renderTips():renderInfo();
+ const total=PINS.length,f=PINS.filter(p=>found[p.id]).length;$('legend').textContent=`${f} of ${total} found · positions approximate`;
+ const hf=$('hf');if(hf)hf.onchange=()=>{state.hideFound=hf.checked;render()}};
+const renderCard=()=>{const p=PINS.find(x=>x.id===state.sel),c=$('card');if(!p){c.hidden=true;return}
+ const g=SOURCES[p.src];c.hidden=false;
+ c.innerHTML=`<button class="x" id="cx" aria-label="Close">×</button><span class="cat" style="background:${CATS[p.cat].c}"><i>${ico(p.cat)}</i>${esc(CATS[p.cat].n)}</span>
+ <h2>${esc(p.name)}</h2><p class="area">${esc(p.area)} · ${esc(p.region)}</p>
+ ${p.code||p.reward?`<div class="kv">${p.code?`<div><small>Code</small><b>${esc(p.code)}</b></div>`:''}${p.reward?`<div><small>Reward</small><b class="r">${esc(p.reward)}</b></div>`:''}</div>`:''}
+ <span class="conf ${p.conf}">${CONF[p.conf]}</span>
+ ${p.note?`<p class="n">${esc(p.note)}</p>`:''}
+ <details><summary>Reported in: ${esc(g.t)}</summary>${g.u.map(u=>`<a href="${esc(u[1])}" target="_blank" rel="noopener">${esc(u[0])}</a>`).join('')}</details>
+ <button class="fbtn${found[p.id]?' done':''}" id="fb">${found[p.id]?'✓ Found. Tap to undo':'Mark as found'}</button>`;
+ $('cx').onclick=()=>select(null);$('fb').onclick=()=>{found[p.id]?delete found[p.id]:found[p.id]=1;save();render();renderCard()}};
+const select=(id,fly)=>{state.sel=id;const p=PINS.find(x=>x.id===id);if(p&&fly)focusPin(p);render();renderCard();
+ try{history.replaceState(null,'',id?'#'+id:location.pathname+location.search)}catch(e){}};
+
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;state.cats[b.dataset.c]=!state.cats[b.dataset.c];save();renderChips();render()};
+$('q').oninput=e=>{state.q=e.target.value;if(state.tab!=='list')setTab('list');else render()};
+$('pane').onclick=e=>{const r=e.target.closest('.row');if(r)select(r.dataset.id,true)};
+pinsEl.onclick=e=>{const b=e.target.closest('.pin');if(b)select(b.dataset.id,false)};
+const setTab=t=>{state.tab=t;for(const id of ['list','tips','info'])$('t-'+id).setAttribute('aria-selected',id===t);render()};
+$('t-list').onclick=()=>setTab('list');$('t-tips').onclick=()=>setTab('tips');$('t-info').onclick=()=>setTab('info');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')select(null)});
+
+renderChips();fit();render();
+const fromHash=()=>{const id=location.hash.slice(1);if(PINS.some(p=>p.id===id))select(id,true)};
+fromHash();window.addEventListener('hashchange',fromHash);
+const ro=new ResizeObserver(()=>{const k0=v.k/fitK;fit();if(k0>1.05&&state.sel){const p=PINS.find(x=>x.id===state.sel);if(p)focusPin(p)}});ro.observe(main);
+}
+</script>
+</body>
+</html>
